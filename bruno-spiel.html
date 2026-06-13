@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bruno, der Wächter – Nebensätze-Spiel</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #f0f7f4;
+    min-height: 100vh;
+    padding: 1.5rem 1rem 3rem;
+    color: #1a2e26;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .bear { font-size: 3rem; line-height: 1; margin-bottom: 0.5rem; }
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1a4d35;
+    margin-bottom: 0.25rem;
+  }
+
+  .subtitle {
+    font-size: 0.875rem;
+    color: #4a7a62;
+  }
+
+  .game-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* Score bar */
+  .score-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    justify-content: center;
+  }
+
+  .score-card {
+    background: white;
+    border-radius: 12px;
+    padding: 0.6rem 1.2rem;
+    text-align: center;
+    border: 1.5px solid #d4e8dd;
+    min-width: 90px;
+  }
+
+  .score-num {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1a4d35;
+  }
+
+  .score-lbl {
+    font-size: 0.7rem;
+    color: #4a7a62;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Feedback */
+  .feedback {
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    min-height: 1.4rem;
+    margin-bottom: 1rem;
+    color: #4a7a62;
+  }
+
+  /* Categories */
+  .categories {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .categories { grid-template-columns: 1fr; }
+  }
+
+  .cat-box {
+    background: white;
+    border-radius: 16px;
+    padding: 0.9rem;
+    border: 1.5px solid #d4e8dd;
+  }
+
+  .cat-emoji { font-size: 1.3rem; margin-bottom: 0.25rem; }
+
+  .cat-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .cat-conj {
+    font-size: 0.75rem;
+    color: #4a7a62;
+    font-style: italic;
+    margin-bottom: 0.6rem;
+  }
+
+  .drop-zone {
+    min-height: 90px;
+    border: 2px dashed #b8d9c8;
+    border-radius: 10px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .drop-zone.over {
+    background: #e8f5ee;
+    border-color: #3b9e6a;
+  }
+
+  /* Cards pool */
+  .pool-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #4a7a62;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .cards-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    min-height: 48px;
+  }
+
+  .card {
+    background: white;
+    border: 1.5px solid #b8d9c8;
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #1a4d35;
+    cursor: grab;
+    user-select: none;
+    transition: transform 0.1s, box-shadow 0.1s, opacity 0.15s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .card:hover { box-shadow: 0 3px 8px rgba(0,0,0,0.12); transform: translateY(-1px); }
+  .card:active { cursor: grabbing; }
+  .card.dragging { opacity: 0.35; }
+
+  .card.correct {
+    background: #d6f0e0;
+    border-color: #3b9e6a;
+    color: #1a4d35;
+    cursor: default;
+    box-shadow: none;
+  }
+
+  .card.wrong {
+    background: #fde8e8;
+    border-color: #d94f4f;
+    color: #7a1e1e;
+    animation: shake 0.35s ease;
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 8px 18px;
+    border-radius: 10px;
+    border: 1.5px solid #b8d9c8;
+    background: white;
+    color: #1a4d35;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn:hover { background: #e8f5ee; }
+
+  /* Winner */
+  .winner {
+    display: none;
+    text-align: center;
+    background: white;
+    border-radius: 20px;
+    border: 1.5px solid #d4e8dd;
+    padding: 2.5rem 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .winner .big-emoji { font-size: 3.5rem; margin-bottom: 0.75rem; }
+
+  .winner h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1a4d35;
+    margin-bottom: 0.4rem;
+  }
+
+  .winner p {
+    color: #4a7a62;
+    font-size: 0.9rem;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 14px;
+    font-size: 0.75rem;
+    color: #4a7a62;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bear">🐻</div>
+  <h1>Bruno, der Wächter des Paramos</h1>
+  <p class="subtitle">Sortiere die Satzteile in die richtige Kategorie!</p>
+</header>
+
+<div class="game-container">
+
+  <div class="score-bar">
+    <div class="score-card"><div class="score-num" id="s-correct">0</div><div class="score-lbl">Richtig</div></div>
+    <div class="score-card"><div class="score-num" id="s-wrong">0</div><div class="score-lbl">Falsch</div></div>
+    <div class="score-card"><div class="score-num" id="s-left">8</div><div class="score-lbl">Übrig</div></div>
+  </div>
+
+  <div class="legend">
+    <span><span class="dot" style="background:#3b9e6a"></span> Richtig platziert</span>
+    <span><span class="dot" style="background:#d94f4f"></span> Falsch – nochmal versuchen</span>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+
+  <div class="categories">
+    <div class="cat-box">
+      <div class="cat-emoji">🔵</div>
+      <div class="cat-title" style="color:#185fa5;">Ursache &amp; Bedingung</div>
+      <div class="cat-conj">weil · wenn</div>
+      <div class="drop-zone" id="drop-ursache" data-cat="ursache"
+           ondragover="onOver(event)" ondragleave="onLeave(event)" ondrop="onDrop(event)"></div>
+    </div>
+    <div class="cat-box">
+      <div class="cat-emoji">🟣</div>
+      <div class="cat-title" style="color:#534ab7;">Hindernisse &amp; Kontraste</div>
+      <div class="cat-conj">obwohl</div>
+      <div class="drop-zone" id="drop-hindernis" data-cat="hindernis"
+           ondragover="onOver(event)" ondragleave="onLeave(event)" ondrop="onDrop(event)"></div>
+    </div>
+    <div class="cat-box">
+      <div class="cat-emoji">🟢</div>
+      <div class="cat-title" style="color:#3b6d11;">Absicht &amp; Resultat</div>
+      <div class="cat-conj">damit · sodass · dass</div>
+      <div class="drop-zone" id="drop-absicht" data-cat="absicht"
+           ondragover="onOver(event)" ondragleave="onLeave(event)" ondrop="onDrop(event)"></div>
+    </div>
+  </div>
+
+  <div class="pool-label">Ziehe die Karten in die richtige Kategorie:</div>
+  <div class="cards-pool" id="pool"></div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="resetGame()">🔄 Neu starten</button>
+    <button class="btn" onclick="showHint()">💡 Hinweis</button>
+  </div>
+
+  <div class="winner" id="winner">
+    <div class="big-emoji">🎉🐻🌿</div>
+    <h2>Sehr gut! Alle Karten richtig sortiert!</h2>
+    <p>Bruno und Ciro sind stolz auf dich!</p>
+    <button class="btn" onclick="resetGame()">Nochmal spielen</button>
+  </div>
+
+</div>
+
+<script>
+const CARDS = [
+  { id:'c1', text:'weil er seine Heimat liebt', cat:'ursache' },
+  { id:'c2', text:'Wenn wir die Abfälle hier lassen', cat:'ursache' },
+  { id:'c3', text:'weil sie den Nebel fangen', cat:'ursache' },
+  { id:'c4', text:'weil das Wasser eiskalt ist', cat:'hindernis' },
+  { id:'c5', text:'Obwohl Ciro sehr klein ist', cat:'hindernis' },
+  { id:'c6', text:'obwohl das Wetter kalt ist', cat:'hindernis' },
+  { id:'c7', text:'damit er ihm helfen kann', cat:'absicht' },
+  { id:'c8', text:'sodass sie den Müll wegwerfen', cat:'absicht' },
+];
+
+let correct = 0, wrong = 0, dragging = null;
+
+function shuffle(arr){ return [...arr].sort(() => Math.random() - 0.5); }
+
+function resetGame(){
+  correct = 0; wrong = 0;
+  document.getElementById('s-correct').textContent = '0';
+  document.getElementById('s-wrong').textContent = '0';
+  document.getElementById('s-left').textContent = CARDS.length;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('winner').style.display = 'none';
+  document.querySelectorAll('.drop-zone').forEach(d => d.innerHTML = '');
+  const pool = document.getElementById('pool');
+  pool.style.display = 'flex';
+  pool.innerHTML = '';
+  shuffle(CARDS).forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.id = c.id;
+    el.draggable = true;
+    el.textContent = c.text;
+    el.dataset.cat = c.cat;
+    el.addEventListener('dragstart', e => {
+      dragging = el;
+      setTimeout(() => el.classList.add('dragging'), 0);
+    });
+    el.addEventListener('dragend', () => {
+      el.classList.remove('dragging');
+      dragging = null;
+    });
+    pool.appendChild(el);
+  });
+}
+
+function onOver(e){ e.preventDefault(); e.currentTarget.classList.add('over'); }
+function onLeave(e){ e.currentTarget.classList.remove('over'); }
+
+function onDrop(e){
+  e.preventDefault();
+  const zone = e.currentTarget;
+  zone.classList.remove('over');
+  if (!dragging) return;
+
+  if (dragging.dataset.cat === zone.dataset.cat){
+    dragging.classList.remove('wrong');
+    dragging.classList.add('correct');
+    dragging.draggable = false;
+    zone.appendChild(dragging);
+    correct++;
+    document.getElementById('s-correct').textContent = correct;
+    const left = document.querySelectorAll('#pool .card').length;
+    document.getElementById('s-left').textContent = left;
+    setFeedback('✓ Richtig!', '#2d7a4f');
+    if (left === 0) setTimeout(showWinner, 600);
+  } else {
+    dragging.classList.add('wrong');
+    wrong++;
+    document.getElementById('s-wrong').textContent = wrong;
+    setFeedback('✗ Falsch – versuch es nochmal!', '#b03030');
+    setTimeout(() => dragging && dragging.classList.remove('wrong'), 600);
+  }
+}
+
+function setFeedback(msg, color){
+  const el = document.getElementById('feedback');
+  el.textContent = msg;
+  el.style.color = color;
+}
+
+function showWinner(){
+  document.getElementById('pool').style.display = 'none';
+  document.getElementById('winner').style.display = 'block';
+}
+
+function showHint(){
+  const remaining = [...document.querySelectorAll('#pool .card')];
+  if (!remaining.length){ setFeedback('Alle Karten sind schon platziert!', '#4a7a62'); return; }
+  const pick = remaining[0];
+  const names = { ursache:'Ursache & Bedingung', hindernis:'Hindernisse & Kontraste', absicht:'Absicht & Resultat' };
+  setFeedback(`💡 „${pick.textContent}" → ${names[pick.dataset.cat]}`, '#4a7a62');
+}
+
+resetGame();
+</script>
+</body>
+</html>
